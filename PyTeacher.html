@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<title>PyTeacher AI</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='Python.css') }}">
+
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome (Icons) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- Background Video -->
+<video autoplay muted loop playsinline id="bg-video">
+    <source src="https://videos.pexels.com/video-files/852292/852292-sd_640_400_25fps.mp4" type="video/mp4">
+</video>
+
+<!-- Overlay -->
+<div class="overlay"></div>
+
+
+<!-- App -->
+<div class="app">
+
+    <!-- Header -->
+    <header>
+
+        <div class="brand">
+            <i class="fab fa-python"></i>
+            <span>PyTeacher AI</span>
+        </div>
+
+        <div class="status">
+            <span class="dot"></span> Online
+        </div>
+
+    </header>
+
+
+    <!-- Welcome -->
+    <!-- <div class="welcome">
+        👋 Hi! I'm your Python Mentor.<br>
+        Ask me anything about Coding, AI & Data Science.
+    </div> -->
+
+
+    <!-- Chat -->
+    <main id="chat-box"></main>
+
+
+    <!-- Input -->
+    <form id="chat-form">
+
+        <input
+            type="text"
+            id="query"
+            placeholder="Ask about Python, AI, Projects..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+
+    </form>
+
+</div>
+
+
+<script>
+    const chatForm = document.getElementById('chat-form');
+    const chatBox = document.getElementById('chat-box');
+    const queryInput = document.getElementById('query');
+
+    // 1. Single, clean function for adding messages
+    function appendMessage(role, text) {
+        const msgDiv = document.createElement('div');
+        // Match the "ai" and "user" classes from your professional CSS
+        const cssClass = (role === 'user') ? 'user' : 'ai';
+        msgDiv.className = `msg ${cssClass}`;
+        
+        // Use innerHTML so bold tags work, or textContent for pure text
+        msgDiv.innerHTML = `<strong>${role === 'user' ? 'You' : 'PyTeacher'}:</strong> ${text}`;
+        
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight; // Auto-scroll to bottom
+    }
+
+    // 2. Handle the Form Submission
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const message = queryInput.value.trim();
+        if (!message) return;
+
+        // Display User Message
+        appendMessage('user', message);
+        queryInput.value = ''; // Clear input
+
+        try {
+            // Send to Flask Backend
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: message }) 
+            });
+
+            const data = await response.json();
+            
+            // Display Bot Response
+            if (data.response) {
+                appendMessage('bot', data.response);
+            } else {
+                appendMessage('bot', "System: Received empty response.");
+            }
+
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            appendMessage('bot', "Connection Error: Is the Flask server running?");
+        }
+    });
+</script>
+
+
+
+
+</body>
+</html>
